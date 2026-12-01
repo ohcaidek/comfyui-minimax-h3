@@ -1,0 +1,95 @@
+# syntax=docker/dockerfile:1
+ARG BASE_IMAGE=vastai/base-image:cuda-12.8.1-auto
+FROM ${BASE_IMAGE}
+
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cu128
+ARG COMFYUI_REF=master
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    UV_NO_CACHE=1 \
+    TMPDIR=/workspace/tmp \
+    HF_HUB_ENABLE_HF_TRANSFER=1 \
+    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+    COMFYUI_PORT=18188 \
+    COMFYUI_ARGS="--disable-cuda-malloc --disable-dynamic-vram --reserve-vram 4.0" \
+    AUTO_DOWNLOAD_MODELS=true
+
+# ------------------------------------------------------------
+# 1. System dependencies
+# ------------------------------------------------------------
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git git-lfs wget curl aria2 rsync ffmpeg ca-certificates \
+        build-essential cmake ninja-build pkg-config \
+        libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
+        python3 python3-venv python3-dev \
+    && git lfs install \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install uv for fast, reliable Python package installation
+RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+
+# ------------------------------------------------------------
+# 2. Dedicated Python 3.12 venv OUTSIDE /storage (/opt/comfy-venv)
+#    Saves ~10 GB on your 35 GB persistent /storage volume!
+# ------------------------------------------------------------
+RUN uv venv --python 3.12 /opt/comfy-venv && \
+    uv pip install --python /opt/comfy-venv/bin/python \
+        --index-url "${TORCH_INDEX_URL}" \
+        torch torchvision torchaudio && \
+    uv pip install --python /opt/comfy-venv/bin/python \
+        comfy-kitchen av gdown hf_transfer huggingface_hub \
+        onnxruntime-gpu sentencepiece protobuf einops
+
+# Freeze PyTorch & comfy-kitchen so NO custom node can downgrade RTX 5090 kernels
+RUN uv pip freeze --python /opt/comfy-venv/bin/python \
+    | grep -iE '^(torch|torchvision|torchaudio|comfy-kitchen|triton)==' \
+    > /opt/torch-constraints.txt && \
+    cat /opt/torch-constraints.txt
+
+# ------------------------------------------------------------
+# 3. Clone ComfyUI seed into /opt/ComfyUI-seed
+#    (Synced into /storage/ComfyUI on first boot -> safe with /storage Volume!)
+# ------------------------------------------------------------
+RUN git clone --depth 1 --branch "${COMFYUI_REF}" \
+        https://github.com/Comfy-Org/ComfyUI.git /opt/ComfyUI-seed && \
+    uv pip install --python /opt/comfy-venv/bin/python \
+        -c /opt/torch-constraints.txt \
+        -r /opt/ComfyUI-seed/requirements.txt
+
+# ------------------------------------------------------------
+# 4. Clone & install ALL custom nodes from nodes.txt
+# ------------------------------------------------------------
+COPY nodes.txt /opt/nodes.txt
+COPY scripts/install-nodes.sh /opt/install-nodes.sh
+RUN sed -i 's/\r$//' /opt/nodes.txt /opt/install-nodes.sh && \
+    chmod +x /opt/install-nodes.sh && \
+    /opt/install-nodes.sh
+
+# Pre-configure ComfyUI-Manager security_level = weak
+RUN mkdir -p /opt/ComfyUI-seed/user/__manager && \
+    printf "[default]\nsecurity_level = weak\n" > /opt/ComfyUI-seed/user/__manager/config.ini
+
+# ------------------------------------------------------------
+# 5. Boot hooks, Supervisor config & auto-downloader (fast-rebuild layer)
+# ------------------------------------------------------------
+COPY config/extra_model_paths.yaml /opt/ComfyUI-seed/extra_model_paths.yaml
+COPY config/comfyui.conf /etc/supervisor/conf.d/comfyui.conf
+COPY config/60-comfy-bootstrap.sh /etc/vast_boot.d/60-comfy-bootstrap.sh
+COPY scripts/comfy-bootstrap.sh /usr/local/bin/comfy-bootstrap.sh
+COPY scripts/download-models.sh /usr/local/bin/download-models.sh
+COPY scripts/start-comfyui.sh /usr/local/bin/start-comfyui.sh
+
+RUN sed -i 's/\r$//' \
+        /opt/ComfyUI-seed/extra_model_paths.yaml \
+        /etc/supervisor/conf.d/comfyui.conf \
+        /etc/vast_boot.d/60-comfy-bootstrap.sh \
+        /usr/local/bin/comfy-bootstrap.sh \
+        /usr/local/bin/download-models.sh \
+        /usr/local/bin/start-comfyui.sh && \
+    chmod +x \
+        /etc/vast_boot.d/60-comfy-bootstrap.sh \
+        /usr/local/bin/comfy-bootstrap.sh \
+        /usr/local/bin/download-models.sh \
+        /usr/local/bin/start-comfyui.sh
