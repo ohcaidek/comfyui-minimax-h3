@@ -81,8 +81,9 @@ RUN mkdir -p /opt/ComfyUI-seed/user/__manager && \
     printf "[default]\nsecurity_level = weak\n" > /opt/ComfyUI-seed/user/__manager/config.ini
 
 # ------------------------------------------------------------
-# 5. Boot hooks, Supervisor config & auto-downloader (fast-rebuild layer)
+# 5. Bundled workflows, boot hooks, Supervisor & auto-downloader (fast-rebuild layer)
 # ------------------------------------------------------------
+COPY workflows/ /opt/ComfyUI-seed/user/default/workflows/
 COPY config/extra_model_paths.yaml /opt/ComfyUI-seed/extra_model_paths.yaml
 COPY config/comfyui.conf /etc/supervisor/conf.d/comfyui.conf
 COPY config/60-comfy-bootstrap.sh /etc/vast_boot.d/60-comfy-bootstrap.sh

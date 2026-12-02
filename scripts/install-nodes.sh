@@ -39,9 +39,11 @@ for req in "$CUSTOM_NODES_DIR"/*/requirements.txt; do
     node_name="$(basename "$(dirname "$req")")"
     echo "[PIP] Installing requirements for $node_name ..."
 
-    # Strip comments/blank lines and packages that would downgrade/conflict with our RTX 5090 cu128 stack
-    grep -Ev '^[[:space:]]*(#|$)' "$req" \
-        | grep -Ev '^[[:space:]]*(torch|torchvision|torchaudio|xformers|triton|onnxruntime|tensorrt)([[:space:]=<>!~;\[]|$)' \
+    # Strip comments/blank lines, inline comments, and Windows-only / conflicting packages
+    sed 's/[[:space:]]*#.*$//' "$req" \
+        | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' \
+        | grep -Ev '^$' \
+        | grep -Ev '^(torch|torchvision|torchaudio|xformers|triton|onnxruntime|tensorrt|pythonnet)([[:space:]=<>!~;\[]|$)' \
         > /tmp/filtered_req.txt || true
 
     if [ ! -s /tmp/filtered_req.txt ]; then

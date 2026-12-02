@@ -1,0 +1,2107 @@
+{
+  "2": {
+    "inputs": {
+      "value": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium shot frames a steam-filled restaurant kitchen lit by warm overhead heat lamps and flickering gas burners, where hanging copper pans gleam behind a stainless-steel prep counter. A young chef in his late twenties wearing a sweat-damp dark headband, rolled-up white chef jacket sleeves, and a stained apron grips a smoking cast-iron wok over a roaring blue flame, his jaw clenched, brow deeply furrowed, and eyes squinted against a sudden flare of orange fire. The camera pushes in with small amplitude as he tosses the wok sharply, then pans right at fast speed when his right elbow accidentally clips a white porcelain bowl filled with chopped green scallions on the counter edge. As the bowl tips off the steel surface, his eyes snap wide open, his eyebrows shoot upward, and the chef with an urgent, raspy male voice (S1) gasps and shouts: <d>[English] Watch it!</d> while whipping the wok back with his left hand and lunging forward. [Shot 2] At 00:02.600, the camera cuts to a low-angle close shot as the spinning porcelain bowl plummets inches above the wet gray kitchen tiles, scattering flecks of bright green scallion into the air. The camera trucks right at fast speed and shakes slightly as the chef (S1) drops onto one knee in a sliding lunge, teeth gritted and eyes locked downward, snapping his bare right palm beneath the falling bowl to catch it upright with a crisp slap just off the floor. Instantly, his furrowed brow relaxes into raised eyebrows, stray green scallion bits settle on his cheek, and the chef (S1) lets out a quick breathless chuckle through his nose, flashes a wide crooked grin up toward the lens, and calls out in his raspy voice: <d>[English] Still good!</d>\n\noverall_soundscape: A roaring gas burner, intense oil sizzling, and the metallic clatter of a busy kitchen fill the background beneath a steady exhaust-hood hum. A sudden whoosh of rising wok flames is followed by the sharp ceramic scrape of a tipping bowl, a quick human gasp, and rubber shoes skidding across wet floor tiles. A crisp palm slap catches the porcelain bowl upright, ending in a short breathless chuckle and light panting.\n\nnon_diegetic_music: Rapid syncopated snare-drum rolls and fast staccato upright-bass notes build steadily in volume, stopping abruptly on the hand catch before a single short brass horn chord and light hi-hat tap ring out."
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Prompt",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "3": {
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "4": {
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "12": {
+    "inputs": {
+      "max_resolution": 1024,
+      "jpeg_quality": 80,
+      "suppress_default_preview": true,
+      "preview_frames": [
+        "151:19",
+        1
+      ],
+      "preview_fps": 12,
+      "tiny_vae": "taeh3_2d_kijai.safetensors",
+      "model": [
+        "37",
+        0
+      ]
+    },
+    "class_type": "ModelPreviewOverrideKJ",
+    "_meta": {
+      "title": "Model Preview Override",
+      "cnr_id": "comfyui-kjnodes",
+      "aux_id": "kijai/ComfyUI-KJNodes",
+      "ver": "3f20054214fec9f9234fd3841ae6f1e4287948f6"
+    }
+  },
+  "15": {
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_learned_compact_w4w6int8.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "17": {
+    "inputs": {
+      "value": 5
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Duration in secs — Preview + Full",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "18": {
+    "inputs": {
+      "sampler_name": "lcm"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "20": {
+    "inputs": {
+      "aspect_ratio": "16:9 (Widescreen)",
+      "megapixels": 0.3,
+      "multiple": 32
+    },
+    "class_type": "ResolutionSelector",
+    "_meta": {
+      "title": "Selector First LowRes Pass",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "23": {
+    "inputs": {
+      "value": 1
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Final Target Megapixels (2nd Pass)",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "24": {
+    "inputs": {
+      "scheduler": "simple",
+      "steps": 8,
+      "denoise": 1,
+      "model": [
+        "37",
+        0
+      ]
+    },
+    "class_type": "BasicScheduler",
+    "_meta": {
+      "title": "Scheduler First Pass",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "30": {
+    "inputs": {
+      "unet_name": "Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "31": {
+    "inputs": {
+      "noise_seed": [
+        "59",
+        0
+      ]
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "37": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "100",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Model Attention Backend",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "38": {
+    "inputs": {
+      "shift_video": 12,
+      "shift_audio": 3,
+      "model": [
+        "101",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3SigmaShift",
+    "_meta": {
+      "title": "ModelSamplingMiniMaxH3",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.0"
+    }
+  },
+  "39": {
+    "inputs": {
+      "resize_type": "scale by multiplier",
+      "resize_type.scale": 1.3,
+      "quality": "ULTRA",
+      "strength": 1,
+      "image_encoding": "10-bit RGB (RGB10A2)",
+      "images": [
+        "151:25",
+        0
+      ]
+    },
+    "class_type": "RTXVideoSuperResolution",
+    "_meta": {
+      "title": "RTX Video Super Resolution",
+      "cnr_id": "comfyui_nvidia_rtx_nodes",
+      "ver": "892515e3eb9a4920a131a502a047e47adca9eb0d"
+    }
+  },
+  "40": {
+    "inputs": {
+      "filename_prefix": [
+        "152:150",
+        0
+      ],
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "152:138",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Native MP4 export + preview (v6: CRF 18 / sRGB)",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "59": {
+    "inputs": {
+      "seed": 810207437312508
+    },
+    "class_type": "Seed (rgthree)",
+    "_meta": {
+      "title": "Seed (rgthree)",
+      "cnr_id": "rgthree-comfy",
+      "aux_id": "rgthree/rgthree-comfy",
+      "ver": "1.0.2511270846"
+    }
+  },
+  "73": {
+    "inputs": {
+      "value": "video/ErosMaxH3_v1_TURBO_2Pass"
+    },
+    "class_type": "PrimitiveString",
+    "_meta": {
+      "title": "File name prefix for Full Resolution",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "74": {
+    "inputs": {
+      "value": "video/Preview_ErosMaxH3_v1_TURBO"
+    },
+    "class_type": "PrimitiveString",
+    "_meta": {
+      "title": "File name prefix for Previews",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "87": {
+    "inputs": {
+      "value": true
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Use first pass audio?",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "94": {
+    "inputs": {
+      "value": false
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Preview - skip second pass",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "100": {
+    "inputs": {
+      "selection": "vsa",
+      "selection.keep_percent": 10,
+      "start_percent": 0,
+      "end_percent": 1,
+      "dense_blocks": "0,1",
+      "min_tokens": 12288,
+      "extra_tokens": 256,
+      "sink_conditioning": "exact_kv_and_rows",
+      "verbose": false,
+      "model": [
+        "38",
+        0
+      ]
+    },
+    "class_type": "BlockSparseAttention",
+    "_meta": {
+      "title": "Model Sparse Attention",
+      "cnr_id": "comfy-core",
+      "ver": "0.38.2"
+    }
+  },
+  "101": {
+    "inputs": {
+      "quantized_layers": "auto",
+      "adaln_port": "auto",
+      "lora_1": {
+        "on": false,
+        "lora": "MMH3-Realism-V2-HyperFlow-fl2va.safetensors",
+        "strength": 1,
+        "autoApplied": false
+      },
+      "lora_2": {
+        "on": false,
+        "lora": "minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors",
+        "strength": 1,
+        "autoApplied": false
+      },
+      "lora_3": {
+        "on": false,
+        "lora": "motion_booster_v2_mlp_e995_r8.safetensors",
+        "strength": 1
+      },
+      "lora_4": {
+        "on": false,
+        "lora": "plora_mlp_e995_r4.safetensors",
+        "strength": 1
+      },
+      "lora_5": {
+        "on": false,
+        "lora": "silver_anel_warmup_mlp_e995_r8.safetensors",
+        "strength": 1
+      },
+      "lora_6": {
+        "on": false,
+        "lora": "slop_bounce_e995_r8.safetensors",
+        "strength": 1
+      },
+      "lora_7": {
+        "on": false,
+        "lora": "cum_merge_e995_r8.safetensors",
+        "strength": 1
+      },
+      "lora_8": {
+        "on": false,
+        "lora": "final_cut_e995_r6.safetensors",
+        "strength": 1
+      },
+      "lora_9": {
+        "on": false,
+        "lora": "animeNSFW_e995_r8.safetensors",
+        "strength": 1
+      },
+      "lora_10": {
+        "on": false,
+        "lora": "ass_jiggle_e995_r13.safetensors",
+        "strength": 1
+      },
+      "lora_11": {
+        "on": false,
+        "lora": "NSFWunlocked3_e995_r12.safetensors",
+        "strength": 1
+      },
+      "lora_12": {
+        "on": false,
+        "lora": "lactation-minimax_h3-v1.e02850_rank6.safetensors",
+        "strength": 1
+      },
+      "lora_13": {
+        "on": false,
+        "lora": "slop_twerk_e995_r8.safetensors",
+        "strength": 1
+      },
+      "lora_14": {
+        "on": false,
+        "lora": "synth_pussy_e995_r8.safetensors",
+        "strength": 1
+      },
+      "lora_15": {
+        "on": false,
+        "lora": "titfuck101_e995_r8.safetensors",
+        "strength": 1
+      },
+      "➕ Add LoRA": null,
+      "⚖ Auto-balance strengths": null,
+      "↺ Restore manual strengths": null,
+      "model": [
+        "30",
+        0
+      ]
+    },
+    "class_type": "H3PowerLoraStack",
+    "_meta": {
+      "title": "MiniMax H3 Power LoRA Stack",
+      "aux_id": "cicalooo/ComfyUI-H3-PowerLoraStack",
+      "ver": "9ddfc0c84179883d12cab1404576bb49866cd43b"
+    }
+  },
+  "102": {
+    "inputs": {
+      "scheduler": "linear_quadratic",
+      "steps": 3,
+      "denoise": 0.3,
+      "model": [
+        "37",
+        0
+      ]
+    },
+    "class_type": "BasicScheduler",
+    "_meta": {
+      "title": "Scheduler Second Pass",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "103": {
+    "inputs": {
+      "value": false
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Normal / Continue: FALSE = Normal, TRUE = Continue",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "104": {
+    "inputs": {
+      "value": ""
+    },
+    "class_type": "PrimitiveString",
+    "_meta": {
+      "title": "Source video path (Continue only)",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "117": {
+    "inputs": {
+      "value": true
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Previous video has audio? FALSE = silent prefix",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "144": {
+    "inputs": {
+      "value": true
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Use source tail as audio reference?",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "147": {
+    "inputs": {
+      "value": "video/extensions"
+    },
+    "class_type": "PrimitiveString",
+    "_meta": {
+      "title": "Extension output subfolder (Continue only)",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "155": {
+    "inputs": {
+      "generation_type": "frame rate multiplier",
+      "generation_type.multiplier": [
+        "160",
+        1
+      ],
+      "mode": "HIGH",
+      "automatic_shot_change_detection": true,
+      "shot_change": false,
+      "image_encoding": "10-bit RGB (RGB10A2)",
+      "images": [
+        "39",
+        0
+      ]
+    },
+    "class_type": "RTXVideoFrameGeneration",
+    "_meta": {
+      "title": "RTX Frame Generation (Control this in the multiplier control above)",
+      "cnr_id": "comfyui_nvidia_rtx_nodes",
+      "ver": "0.2.1"
+    }
+  },
+  "156": {
+    "inputs": {
+      "switch": [
+        "161",
+        2
+      ],
+      "on_false": [
+        "155",
+        0
+      ],
+      "on_true": [
+        "39",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Skip FrameGen: Continue mode or 1×",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "160": {
+    "inputs": {
+      "expression": "max(2, a)",
+      "values.a": [
+        "173",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "RTX multiplier: minimum 2 (1× skips RTX)",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "161": {
+    "inputs": {
+      "expression": "b or a <= 1",
+      "values.a": [
+        "173",
+        0
+      ],
+      "values.b": [
+        "103",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Skip RTX: Continue mode or multiplier 1",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "173": {
+    "inputs": {
+      "value": 1
+    },
+    "class_type": "INTConstant",
+    "_meta": {
+      "title": "FrameGen multiplier: 1 = OFF; output FPS = 24 × multiplier",
+      "cnr_id": "comfyui-kjnodes",
+      "aux_id": "kijai/ComfyUI-KJNodes",
+      "ver": "1.5.2"
+    }
+  },
+  "174": {
+    "inputs": {
+      "value": 0.005
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Output film grain strength — 0 = OFF",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "181": {
+    "inputs": {
+      "mod_1": "(none)",
+      "strength_1": 1,
+      "copies_1": 1,
+      "components_1": "Visual",
+      "visual_strength_1": 1,
+      "audio_strength_1": 1,
+      "mod_2": "(none)",
+      "strength_2": 1,
+      "copies_2": 1,
+      "components_2": "All",
+      "visual_strength_2": 1,
+      "audio_strength_2": 1,
+      "mod_3": "(none)",
+      "strength_3": 1,
+      "copies_3": 1,
+      "components_3": "All",
+      "visual_strength_3": 1,
+      "audio_strength_3": 1,
+      "mod_4": "(none)",
+      "strength_4": 1,
+      "copies_4": 1,
+      "components_4": "All",
+      "visual_strength_4": 1,
+      "audio_strength_4": 1,
+      "mod_5": "(none)",
+      "strength_5": 1,
+      "copies_5": 1,
+      "components_5": "All",
+      "visual_strength_5": 1,
+      "audio_strength_5": 1,
+      "mod_6": "(none)",
+      "strength_6": 1,
+      "copies_6": 1,
+      "components_6": "All",
+      "visual_strength_6": 1,
+      "audio_strength_6": 1,
+      "mod_7": "(none)",
+      "strength_7": 1,
+      "copies_7": 1,
+      "components_7": "All",
+      "visual_strength_7": 1,
+      "audio_strength_7": 1,
+      "mod_8": "(none)",
+      "strength_8": 1,
+      "copies_8": 1,
+      "components_8": "All",
+      "visual_strength_8": 1,
+      "audio_strength_8": 1,
+      "show_info": false,
+      "max_total_tokens": 0
+    },
+    "class_type": "MiniMaxH3RefModsLoader",
+    "_meta": {
+      "title": "RefMods: saved references (optional)",
+      "cnr_id": "ComfyUI-MiniMaxH3Mod",
+      "aux_id": "Luisacaotica/ComfyUI-MiniMaxH3Mod",
+      "ver": "517e8c419a8584fbf69fceb487bc39d83e6a6ec8"
+    }
+  },
+  "185": {
+    "inputs": {
+      "sigmas": "0.9035, 0.6316, 0.3158, 0.000"
+    },
+    "class_type": "ManualSigmas",
+    "_meta": {
+      "title": "Manual Pass 2 Sigmas (disconnected)",
+      "cnr_id": "comfy-core",
+      "ver": "0.5.1"
+    }
+  },
+  "197": {
+    "inputs": {
+      "value": false
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Free VRAM after video processing",
+      "cnr_id": "comfy-core",
+      "ver": "0.43.0"
+    }
+  },
+  "153:139": {
+    "inputs": {
+      "choice": "56",
+      "index": 2,
+      "option1": "22",
+      "option2": "39",
+      "option3": "56",
+      "option4": "73",
+      "option5": ""
+    },
+    "class_type": "CustomCombo",
+    "_meta": {
+      "title": "Motion reference tail: 22 / 39 / 56 / 73 frames",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "178:179": {
+    "inputs": {
+      "choice": "medium",
+      "index": 5,
+      "option1": "ultrafast",
+      "option2": "superfast",
+      "option3": "veryfast",
+      "option4": "faster",
+      "option5": "fast",
+      "option6": "medium",
+      "option7": "slow",
+      "option8": "slower",
+      "option9": "veryslow",
+      "option10": ""
+    },
+    "class_type": "CustomCombo",
+    "_meta": {
+      "title": "Encoder presets — fixed workflow options",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "178:180": {
+    "inputs": {
+      "any_01": [
+        "178:179",
+        0
+      ]
+    },
+    "class_type": "Any Switch (rgthree)",
+    "_meta": {
+      "title": "Preset passthrough — one connected input",
+      "cnr_id": "rgthree-comfy",
+      "aux_id": "rgthree/rgthree-comfy",
+      "ver": "1.0.2610050029"
+    }
+  },
+  "151:32": {
+    "inputs": {
+      "model": [
+        "37",
+        0
+      ],
+      "conditioning": [
+        "151:111",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "Basic Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:10": {
+    "inputs": {
+      "video_latent": [
+        "151:201",
+        0
+      ],
+      "audio_latent": [
+        "151:35",
+        1
+      ]
+    },
+    "class_type": "LTXVConcatAVLatent",
+    "_meta": {
+      "title": "Concat AV Latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.5.1"
+    }
+  },
+  "151:21": {
+    "inputs": {
+      "noise": [
+        "31",
+        0
+      ],
+      "guider": [
+        "151:211",
+        0
+      ],
+      "sampler": [
+        "18",
+        0
+      ],
+      "sigmas": [
+        "24",
+        0
+      ],
+      "latent_image": [
+        "151:11",
+        1
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:25": {
+    "inputs": {
+      "samples": [
+        "151:95",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:14": {
+    "inputs": {
+      "samples": [
+        "151:86",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "VAEDecodeAudio",
+    "_meta": {
+      "title": "VAE Decode Audio",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:29": {
+    "inputs": {
+      "model": [
+        "12",
+        0
+      ],
+      "conditioning": [
+        "151:110",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "Basic Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:16": {
+    "inputs": {
+      "noise": [
+        "31",
+        0
+      ],
+      "guider": [
+        "151:32",
+        0
+      ],
+      "sampler": [
+        "18",
+        0
+      ],
+      "sigmas": [
+        "102",
+        0
+      ],
+      "latent_image": [
+        "151:10",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:19": {
+    "inputs": {
+      "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
+      "values.a": [
+        "17",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Math Expression",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:88": {
+    "inputs": {
+      "switch": [
+        "151:98",
+        0
+      ],
+      "on_false": [
+        "151:16",
+        0
+      ],
+      "on_true": [
+        "151:35",
+        1
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Switch audio 1st ot 2nd pass",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "151:35": {
+    "inputs": {
+      "av_latent": [
+        "151:21",
+        1
+      ]
+    },
+    "class_type": "LTXVSeparateAVLatent",
+    "_meta": {
+      "title": "Separate AV Latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.5.1"
+    }
+  },
+  "151:86": {
+    "inputs": {
+      "empty_cache": [
+        "197",
+        0
+      ],
+      "gc_collect": [
+        "197",
+        0
+      ],
+      "unload_all_models": [
+        "197",
+        0
+      ],
+      "any_input": [
+        "151:88",
+        0
+      ],
+      "image_pass": [
+        "156",
+        0
+      ]
+    },
+    "class_type": "VRAM_Debug",
+    "_meta": {
+      "title": "Wait for video/RTX - decode audio last",
+      "cnr_id": "comfyui-kjnodes",
+      "aux_id": "kijai/ComfyUI-KJNodes",
+      "ver": "1.5.2"
+    }
+  },
+  "151:95": {
+    "inputs": {
+      "switch": [
+        "94",
+        0
+      ],
+      "on_false": [
+        "151:16",
+        0
+      ],
+      "on_true": [
+        "151:35",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Choose video for preview",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "151:26": {
+    "inputs": {
+      "model_name": "minimax_h3_latent_upscaler_2d_conv_v1_bf16.safetensors",
+      "mode": "target dimensions",
+      "mode.width": [
+        "151:195",
+        1
+      ],
+      "mode.height": [
+        "151:196",
+        1
+      ],
+      "sharpness": 1,
+      "align": 32,
+      "temporal_chunking": "chunked",
+      "temporal_chunking.chunk_frames": 32,
+      "force_unload": true,
+      "device": "cuda",
+      "precision": "fp16",
+      "latent": [
+        "151:35",
+        0
+      ]
+    },
+    "class_type": "MinimaxH3LatentUpscalerNode2D",
+    "_meta": {
+      "title": "LBH H3 2D learned latent upscale",
+      "aux_id": "LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler",
+      "ver": "f34cadb19f10fee7e36091b690cac39b4eb40573"
+    }
+  },
+  "151:11": {
+    "inputs": {
+      "prompt": [
+        "2",
+        0
+      ],
+      "width": [
+        "20",
+        0
+      ],
+      "height": [
+        "20",
+        1
+      ],
+      "length": [
+        "151:19",
+        1
+      ],
+      "ref_image_size": "match",
+      "clip": [
+        "15",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "audio_vae": [
+        "4",
+        0
+      ],
+      "ref_videos.ref_video_0": [
+        "151:204",
+        0
+      ],
+      "ref_video_audios.ref_video_audio_0": [
+        "151:146",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "_meta": {
+      "title": "MiniMax H3 Reference to Video",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:98": {
+    "inputs": {
+      "values.value0": [
+        "87",
+        0
+      ],
+      "values.value1": [
+        "94",
+        0
+      ]
+    },
+    "class_type": "ComfyOrNode",
+    "_meta": {
+      "title": "Or",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "151:105": {
+    "inputs": {
+      "video": [
+        "104",
+        0
+      ],
+      "force_rate": 24,
+      "custom_width": 0,
+      "custom_height": 0,
+      "frame_load_cap": 0,
+      "skip_first_frames": 0,
+      "select_every_nth": 1,
+      "format": "None"
+    },
+    "class_type": "VHS_LoadVideoPath",
+    "_meta": {
+      "title": "Previous video: all frames at 24 fps; format None",
+      "cnr_id": "comfyui-videohelpersuite",
+      "aux_id": "Kosinkadink/ComfyUI-VideoHelperSuite",
+      "ver": "4d907bee61e92c2e65af3bd6383a4e4d356126d1"
+    }
+  },
+  "151:106": {
+    "inputs": {
+      "expression": "a - b if a >= b else -2",
+      "values.a": [
+        "151:105",
+        1
+      ],
+      "values.b": [
+        "151:140",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Motion reference start: source length minus reference tail",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:107": {
+    "inputs": {
+      "start_index": [
+        "151:106",
+        1
+      ],
+      "num_frames": [
+        "151:140",
+        1
+      ],
+      "images": [
+        "151:105",
+        0
+      ]
+    },
+    "class_type": "GetImageRangeFromBatch",
+    "_meta": {
+      "title": "Source tail for motion reference",
+      "cnr_id": "comfyui-kjnodes",
+      "aux_id": "kijai/ComfyUI-KJNodes",
+      "ver": "1.5.2"
+    }
+  },
+  "151:108": {
+    "inputs": {
+      "frame_idx": 0,
+      "positive": [
+        "151:182",
+        0
+      ],
+      "latent": [
+        "151:11",
+        1
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "image": [
+        "151:133",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3AddGuide",
+    "_meta": {
+      "title": "Continue: last source frame only, pass 1",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "151:109": {
+    "inputs": {
+      "frame_idx": 0,
+      "positive": [
+        "151:182",
+        0
+      ],
+      "latent": [
+        "151:10",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "image": [
+        "151:133",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3AddGuide",
+    "_meta": {
+      "title": "Continue: last source frame only, pass 2",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "151:110": {
+    "inputs": {
+      "switch": [
+        "103",
+        0
+      ],
+      "on_false": [
+        "151:182",
+        0
+      ],
+      "on_true": [
+        "151:108",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Normal / Continue conditioning: pass 1",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "151:111": {
+    "inputs": {
+      "switch": [
+        "103",
+        0
+      ],
+      "on_false": [
+        "151:182",
+        0
+      ],
+      "on_true": [
+        "151:109",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Normal / Continue conditioning: pass 2",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "151:116": {
+    "inputs": {
+      "expression": "a / 24",
+      "values.a": [
+        "151:105",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Previous clip duration = loaded frames / 24",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:118": {
+    "inputs": {
+      "duration": [
+        "151:116",
+        0
+      ],
+      "sample_rate": 32000,
+      "channels": 2
+    },
+    "class_type": "EmptyAudio",
+    "_meta": {
+      "title": "Silent source soundtrack (for videos without audio)",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "151:119": {
+    "inputs": {
+      "start_index": 0,
+      "duration": [
+        "151:116",
+        0
+      ],
+      "audio": [
+        "151:120",
+        0
+      ]
+    },
+    "class_type": "TrimAudioDuration",
+    "_meta": {
+      "title": "Source soundtrack: fit exactly to source video duration",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "151:120": {
+    "inputs": {
+      "direction": "after",
+      "audio1": [
+        "151:105",
+        2
+      ],
+      "audio2": [
+        "151:118",
+        0
+      ]
+    },
+    "class_type": "AudioConcat",
+    "_meta": {
+      "title": "Pad short source soundtrack with silence before fitting",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "151:121": {
+    "inputs": {
+      "switch": [
+        "117",
+        0
+      ],
+      "on_false": [
+        "151:118",
+        0
+      ],
+      "on_true": [
+        "151:119",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Previous audio / silent prefix",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "151:133": {
+    "inputs": {
+      "batch_index": -1,
+      "length": 1,
+      "image": [
+        "151:105",
+        0
+      ]
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "Last source-video frame for both guides",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "151:140": {
+    "inputs": {
+      "expression": "22 + 17 * a if 0 <= a <= 3 else 1 / 0",
+      "values.a": [
+        "153:139",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Motion reference tail length in frames",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:141": {
+    "inputs": {
+      "expression": "a / 24",
+      "values.a": [
+        "151:140",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Motion reference audio duration at 24 FPS",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:142": {
+    "inputs": {
+      "expression": "a / 24",
+      "values.a": [
+        "151:106",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Motion reference audio start at 24 FPS",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "151:143": {
+    "inputs": {
+      "start_index": [
+        "151:142",
+        0
+      ],
+      "duration": [
+        "151:141",
+        0
+      ],
+      "audio": [
+        "151:121",
+        0
+      ]
+    },
+    "class_type": "TrimAudioDuration",
+    "_meta": {
+      "title": "Cut the soundtrack to match the motion reference",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "151:145": {
+    "inputs": {
+      "values.value0": [
+        "103",
+        0
+      ],
+      "values.value1": [
+        "117",
+        0
+      ],
+      "values.value2": [
+        "144",
+        0
+      ]
+    },
+    "class_type": "ComfyAndNode",
+    "_meta": {
+      "title": "Continue AND source has audio AND reference audio enabled",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "151:146": {
+    "inputs": {
+      "switch": [
+        "151:145",
+        0
+      ],
+      "on_true": [
+        "151:143",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Optional source soundtrack reference",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "151:182": {
+    "inputs": {
+      "override": false,
+      "retention": 1,
+      "curve_direction": "constant",
+      "scramble_seed": -1,
+      "curve_shape": "linear",
+      "curve_value": 1,
+      "graph_preset": "(none)",
+      "scramble_mode": "shuffle",
+      "scramble_keep": 1,
+      "max_total_tokens": 0,
+      "save_preset_as": "",
+      "conditioning": [
+        "151:11",
+        0
+      ],
+      "mods": [
+        "181",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3RefModApply",
+    "_meta": {
+      "title": "RefMods: append before Normal / Continue branches",
+      "cnr_id": "ComfyUI-MiniMaxH3Mod",
+      "aux_id": "Luisacaotica/ComfyUI-MiniMaxH3Mod",
+      "ver": "517e8c419a8584fbf69fceb487bc39d83e6a6ec8"
+    }
+  },
+  "151:195": {
+    "inputs": {
+      "expression": "max(16, round((pow(c * 1024 * 1024 / ((a // 16) / (b // 16)), 0.5) * ((a // 16) / (b // 16))) / 32) * 32)",
+      "values.a": [
+        "20",
+        0
+      ],
+      "values.b": [
+        "20",
+        1
+      ],
+      "values.c": [
+        "23",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Target width: existing megapixels + 32-pixel alignment",
+      "cnr_id": "comfy-core",
+      "ver": "0.43.0"
+    }
+  },
+  "151:196": {
+    "inputs": {
+      "expression": "max(16, round((pow(c * 1024 * 1024 / ((a // 16) / (b // 16)), 0.5)) / 32) * 32)",
+      "values.a": [
+        "20",
+        0
+      ],
+      "values.b": [
+        "20",
+        1
+      ],
+      "values.c": [
+        "23",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Target height: existing megapixels + 32-pixel alignment",
+      "cnr_id": "comfy-core",
+      "ver": "0.43.0"
+    }
+  },
+  "151:199": {
+    "inputs": {
+      "model_name": "minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors"
+    },
+    "class_type": "LatentUpscaleModelLoader",
+    "_meta": {
+      "title": "Continue: load H3 3D latent upscale model",
+      "cnr_id": "comfy-core",
+      "ver": "0.45.0"
+    }
+  },
+  "151:200": {
+    "inputs": {
+      "width": [
+        "151:195",
+        1
+      ],
+      "height": [
+        "151:196",
+        1
+      ],
+      "model": [
+        "151:199",
+        0
+      ],
+      "samples": [
+        "151:35",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3LatentUpscaleWithModel",
+    "_meta": {
+      "title": "Continue: native H3 3D latent upscale",
+      "cnr_id": "comfy-core",
+      "ver": "0.45.0"
+    }
+  },
+  "151:201": {
+    "inputs": {
+      "switch": [
+        "103",
+        0
+      ],
+      "on_false": [
+        "151:26",
+        0
+      ],
+      "on_true": [
+        "151:200",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Normal: LBH 2D / Continue: native H3 3D",
+      "cnr_id": "comfy-core",
+      "ver": "0.45.0"
+    }
+  },
+  "151:204": {
+    "inputs": {
+      "switch": [
+        "103",
+        0
+      ],
+      "on_true": [
+        "151:107",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Continue: motion reference in <Video 1>",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "151:211": {
+    "inputs": {
+      "empty_cache": true,
+      "gc_collect": true,
+      "unload_all_models": false,
+      "any_input": [
+        "151:29",
+        0
+      ]
+    },
+    "class_type": "VRAM_Debug",
+    "_meta": {
+      "title": "VRAM Debug",
+      "cnr_id": "comfyui-kjnodes",
+      "ver": "3775437db9f8ab0cca54d1afc79d589a9a27feb7"
+    }
+  },
+  "152:75": {
+    "inputs": {
+      "switch": [
+        "94",
+        0
+      ],
+      "on_false": [
+        "73",
+        0
+      ],
+      "on_true": [
+        "74",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "152:112": {
+    "inputs": {
+      "image": [
+        "156",
+        0
+      ]
+    },
+    "class_type": "GetImageSizeAndCount",
+    "_meta": {
+      "title": "Current RTX output dimensions and frame count",
+      "cnr_id": "comfyui-kjnodes",
+      "aux_id": "kijai/ComfyUI-KJNodes",
+      "ver": "1.5.2"
+    }
+  },
+  "152:113": {
+    "inputs": {
+      "upscale_method": "bilinear",
+      "width": [
+        "152:112",
+        1
+      ],
+      "height": [
+        "152:112",
+        2
+      ],
+      "crop": "center",
+      "image": [
+        "151:105",
+        0
+      ]
+    },
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "Match previous clip to current RTX output canvas",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "152:114": {
+    "inputs": {
+      "codec": "h264",
+      "videos.video0": [
+        "152:136",
+        0
+      ],
+      "videos.video1": [
+        "152:135",
+        0
+      ],
+      "complete_audio": [
+        "152:124",
+        0
+      ]
+    },
+    "class_type": "ConcatenateVideo",
+    "_meta": {
+      "title": "Keep ALL source frames + append trimmed NEW clip",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "152:115": {
+    "inputs": {
+      "switch": [
+        "103",
+        0
+      ],
+      "on_false": [
+        "156",
+        0
+      ],
+      "on_true": [
+        "152:127",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Encode full Normal clip / trimmed Continue segment",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "152:122": {
+    "inputs": {
+      "expression": "(a - 1) / 24",
+      "values.a": [
+        "152:112",
+        3
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Generated audio duration after one-frame trim",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "152:123": {
+    "inputs": {
+      "start_index": [
+        "152:206",
+        0
+      ],
+      "duration": [
+        "152:122",
+        0
+      ],
+      "audio": [
+        "151:14",
+        0
+      ]
+    },
+    "class_type": "TrimAudioDuration",
+    "_meta": {
+      "title": "Trim first frame of generated audio",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "152:124": {
+    "inputs": {
+      "direction": "after",
+      "audio1": [
+        "151:121",
+        0
+      ],
+      "audio2": [
+        "152:123",
+        0
+      ]
+    },
+    "class_type": "AudioConcat",
+    "_meta": {
+      "title": "Stitched audio: source then trimmed continuation",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "152:127": {
+    "inputs": {
+      "start_index": 1,
+      "num_frames": 4096,
+      "images": [
+        "156",
+        0
+      ]
+    },
+    "class_type": "GetImageRangeFromBatch",
+    "_meta": {
+      "title": "Trim first frame of generated video",
+      "cnr_id": "comfyui-kjnodes",
+      "aux_id": "kijai/ComfyUI-KJNodes",
+      "ver": "1.5.2"
+    }
+  },
+  "152:128": {
+    "inputs": {
+      "image": [
+        "151:105",
+        0
+      ]
+    },
+    "class_type": "GetImageSizeAndCount",
+    "_meta": {
+      "title": "Previous clip dimensions (passthrough)",
+      "cnr_id": "comfyui-kjnodes",
+      "aux_id": "kijai/ComfyUI-KJNodes",
+      "ver": "1.5.2"
+    }
+  },
+  "152:129": {
+    "inputs": {
+      "expression": "a == c and b == d",
+      "values.a": [
+        "152:128",
+        1
+      ],
+      "values.b": [
+        "152:128",
+        2
+      ],
+      "values.c": [
+        "152:112",
+        1
+      ],
+      "values.d": [
+        "152:112",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Do source and current RTX dimensions match?",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "152:130": {
+    "inputs": {
+      "switch": [
+        "152:129",
+        2
+      ],
+      "on_false": [
+        "152:113",
+        0
+      ],
+      "on_true": [
+        "152:128",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Same size: passthrough / Otherwise: existing resize",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "152:135": {
+    "inputs": {
+      "upscale": false,
+      "upscale_method": "lanczos",
+      "upscale_by": 2,
+      "interpolate": false,
+      "original_fps": [
+        "152:158",
+        0
+      ],
+      "interpolate_by": 2,
+      "dual_pass_rife": false,
+      "grain": [
+        "152:176",
+        2
+      ],
+      "grain_intensity": [
+        "174",
+        0
+      ],
+      "saturation_mix": 0.25,
+      "compress": true,
+      "crf": 18,
+      "batching_mode": "custom",
+      "custom_batch_size": 4,
+      "encoder_preset": [
+        "178:180",
+        0
+      ],
+      "h264_profile": "auto",
+      "images": [
+        "152:115",
+        0
+      ],
+      "tone_reference": [
+        "152:209",
+        0
+      ]
+    },
+    "class_type": "LokkenVideoPostProcessing",
+    "_meta": {
+      "title": "Lokken: current segment + optional grain (CRF 18)",
+      "cnr_id": "lokken-videotools",
+      "aux_id": "LordLocksley/ComfyUI-Lokken-VideoTools",
+      "ver": "1.1.0"
+    }
+  },
+  "152:136": {
+    "inputs": {
+      "upscale": false,
+      "upscale_method": "lanczos",
+      "upscale_by": 2,
+      "interpolate": false,
+      "original_fps": 24,
+      "interpolate_by": 2,
+      "dual_pass_rife": false,
+      "grain": false,
+      "grain_intensity": 0.005,
+      "saturation_mix": 0.25,
+      "compress": true,
+      "crf": 18,
+      "batching_mode": "custom",
+      "custom_batch_size": 4,
+      "encoder_preset": [
+        "178:180",
+        0
+      ],
+      "h264_profile": "auto",
+      "images": [
+        "152:130",
+        0
+      ]
+    },
+    "class_type": "LokkenVideoPostProcessing",
+    "_meta": {
+      "title": "Lokken: source segment — grain OFF (CRF 18)",
+      "cnr_id": "lokken-videotools",
+      "aux_id": "LordLocksley/ComfyUI-Lokken-VideoTools",
+      "ver": "1.1.0"
+    }
+  },
+  "152:137": {
+    "inputs": {
+      "codec": "h264",
+      "videos.video0": [
+        "152:135",
+        0
+      ],
+      "complete_audio": [
+        "151:14",
+        0
+      ]
+    },
+    "class_type": "ConcatenateVideo",
+    "_meta": {
+      "title": "Normal export: attach selected audio once",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "152:138": {
+    "inputs": {
+      "switch": [
+        "103",
+        0
+      ],
+      "on_false": [
+        "152:137",
+        0
+      ],
+      "on_true": [
+        "152:114",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Normal / Continue: select VIDEO container",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "152:148": {
+    "inputs": {
+      "string": [
+        "152:75",
+        0
+      ],
+      "regex_pattern": "^.*[\\\\/]",
+      "replace": "",
+      "case_insensitive": false,
+      "multiline": false,
+      "dotall": false,
+      "count": 1
+    },
+    "class_type": "RegexReplace",
+    "_meta": {
+      "title": "Keep selected filename; replace its folder",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "152:149": {
+    "inputs": {
+      "string_a": [
+        "147",
+        0
+      ],
+      "string_b": [
+        "152:148",
+        0
+      ],
+      "delimiter": "/"
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "Extension folder / selected filename",
+      "cnr_id": "comfy-core",
+      "ver": "0.39.2"
+    }
+  },
+  "152:150": {
+    "inputs": {
+      "switch": [
+        "103",
+        0
+      ],
+      "on_false": [
+        "152:75",
+        0
+      ],
+      "on_true": [
+        "152:149",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Output folder: Normal original / Continue extension",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  },
+  "152:158": {
+    "inputs": {
+      "expression": "24 if b else 24 * a",
+      "values.a": [
+        "173",
+        0
+      ],
+      "values.b": [
+        "103",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Normal FPS = 24 × multiplier; Continue always 24",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "152:176": {
+    "inputs": {
+      "expression": "a > 0",
+      "values.a": [
+        "174",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Grain enabled only when strength > 0",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "152:206": {
+    "inputs": {
+      "expression": "1 / a",
+      "values.a": [
+        "152:158",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "One shared frame at 24 FPS",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.2"
+    }
+  },
+  "152:209": {
+    "inputs": {
+      "switch": [
+        "103",
+        0
+      ],
+      "on_true": [
+        "152:136",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Continue only: encoded source for tone matching",
+      "cnr_id": "comfy-core",
+      "ver": "0.35.1"
+    }
+  }
+}

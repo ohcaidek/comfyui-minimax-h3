@@ -43,14 +43,22 @@ if [ ! -f "$STORAGE_COMFY/main.py" ]; then
     mkdir -p "$STORAGE_COMFY"
     cp -a "$SEED_DIR/." "$STORAGE_COMFY/"
 else
-    echo "[BOOTSTRAP] Existing /storage/ComfyUI found on volume. Syncing missing custom nodes only..."
-    mkdir -p "$STORAGE_COMFY/custom_nodes"
+    echo "[BOOTSTRAP] Existing /storage/ComfyUI found on volume. Syncing missing custom nodes & workflows only..."
+    mkdir -p "$STORAGE_COMFY/custom_nodes" "$STORAGE_COMFY/user/default/workflows"
     for node_path in "$SEED_DIR"/custom_nodes/*; do
         [ -d "$node_path" ] || continue
         node_name="$(basename "$node_path")"
         if [ ! -d "$STORAGE_COMFY/custom_nodes/$node_name" ]; then
             echo "[BOOTSTRAP] Adding missing node: $node_name"
             cp -a "$node_path" "$STORAGE_COMFY/custom_nodes/$node_name"
+        fi
+    done
+    for wf_path in "$SEED_DIR"/user/default/workflows/*.json; do
+        [ -f "$wf_path" ] || continue
+        wf_name="$(basename "$wf_path")"
+        if [ ! -f "$STORAGE_COMFY/user/default/workflows/$wf_name" ]; then
+            echo "[BOOTSTRAP] Adding bundled workflow: $wf_name"
+            cp -a "$wf_path" "$STORAGE_COMFY/user/default/workflows/$wf_name"
         fi
     done
 fi
