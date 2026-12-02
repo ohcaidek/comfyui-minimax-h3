@@ -5,6 +5,8 @@ NODES_FILE="/opt/nodes.txt"
 CUSTOM_NODES_DIR="/opt/ComfyUI-seed/custom_nodes"
 VENV_PY="/opt/comfy-venv/bin/python"
 CONSTRAINTS="/opt/torch-constraints.txt"
+TORCH_IDX="${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cu128}"
+UV_COMMON_ARGS=(--python "$VENV_PY" --no-cache --extra-index-url "$TORCH_IDX" --index-strategy unsafe-best-match -c "$CONSTRAINTS")
 
 mkdir -p "$CUSTOM_NODES_DIR"
 cd "$CUSTOM_NODES_DIR"
@@ -46,12 +48,12 @@ for req in "$CUSTOM_NODES_DIR"/*/requirements.txt; do
         continue
     fi
 
-    if ! uv pip install --python "$VENV_PY" --no-cache -c "$CONSTRAINTS" -r /tmp/filtered_req.txt; then
+    if ! uv pip install "${UV_COMMON_ARGS[@]}" -r /tmp/filtered_req.txt; then
         echo "[WARN] Batch install failed for $node_name, retrying line-by-line..."
         while IFS= read -r pkg || [ -n "$pkg" ]; do
             pkg="$(echo "$pkg" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
             [[ -z "$pkg" || "$pkg" == \#* ]] && continue
-            uv pip install --python "$VENV_PY" --no-cache -c "$CONSTRAINTS" "$pkg" || \
+            uv pip install "${UV_COMMON_ARGS[@]}" "$pkg" || \
                 echo "[WARN] Skipped failing package '$pkg' in $node_name"
         done < /tmp/filtered_req.txt
     fi

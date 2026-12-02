@@ -9,7 +9,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     UV_NO_CACHE=1 \
-    TMPDIR=/workspace/tmp \
+    TORCH_INDEX_URL=${TORCH_INDEX_URL} \
     HF_HUB_ENABLE_HF_TRANSFER=1 \
     PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
     COMFYUI_PORT=18188 \
@@ -43,14 +43,17 @@ RUN uv venv --python 3.12 /opt/comfy-venv && \
     uv pip install --python /opt/comfy-venv/bin/python \
         --index-url "${TORCH_INDEX_URL}" \
         torch torchvision torchaudio && \
+    uv pip freeze --python /opt/comfy-venv/bin/python \
+        | grep -iE '^(torch|torchvision|torchaudio|triton)==' \
+        > /opt/torch-constraints.txt && \
     uv pip install --python /opt/comfy-venv/bin/python \
+        --extra-index-url "${TORCH_INDEX_URL}" --index-strategy unsafe-best-match \
+        -c /opt/torch-constraints.txt \
         comfy-kitchen av gdown hf_transfer huggingface_hub \
-        onnxruntime-gpu sentencepiece protobuf einops
-
-# Freeze PyTorch & comfy-kitchen so NO custom node can downgrade RTX 5090 kernels
-RUN uv pip freeze --python /opt/comfy-venv/bin/python \
-    | grep -iE '^(torch|torchvision|torchaudio|comfy-kitchen|triton)==' \
-    > /opt/torch-constraints.txt && \
+        onnxruntime-gpu sentencepiece protobuf einops && \
+    uv pip freeze --python /opt/comfy-venv/bin/python \
+        | grep -iE '^(torch|torchvision|torchaudio|comfy-kitchen|triton)==' \
+        > /opt/torch-constraints.txt && \
     cat /opt/torch-constraints.txt
 
 # ------------------------------------------------------------
@@ -60,6 +63,7 @@ RUN uv pip freeze --python /opt/comfy-venv/bin/python \
 RUN git clone --depth 1 --branch "${COMFYUI_REF}" \
         https://github.com/Comfy-Org/ComfyUI.git /opt/ComfyUI-seed && \
     uv pip install --python /opt/comfy-venv/bin/python \
+        --extra-index-url "${TORCH_INDEX_URL}" --index-strategy unsafe-best-match \
         -c /opt/torch-constraints.txt \
         -r /opt/ComfyUI-seed/requirements.txt
 
@@ -97,4 +101,7 @@ RUN sed -i 's/\r$//' \
         /etc/vast_boot.d/60-comfy-bootstrap.sh \
         /usr/local/bin/comfy-bootstrap.sh \
         /usr/local/bin/download-models.sh \
-        /usr/local/bin/start-comfyui.sh
+        /usr/local/bin/start-comfyui.sh && \
+    mkdir -p /workspace/tmp /workspace/logs
+
+ENV TMPDIR=/workspace/tmp
