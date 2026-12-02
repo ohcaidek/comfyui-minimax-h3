@@ -16,19 +16,24 @@ ENV DEBIAN_FRONTEND=noninteractive \
     COMFYUI_ARGS="--disable-cuda-malloc --disable-dynamic-vram --reserve-vram 4.0" \
     AUTO_DOWNLOAD_MODELS=true
 
+USER root
+
 # ------------------------------------------------------------
-# 1. System dependencies
+# 1. System dependencies (Ubuntu 24.04 uses libglib2.0-0t64)
 # ------------------------------------------------------------
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && \
+    GLIB_PKG=$(apt-cache show libglib2.0-0t64 >/dev/null 2>&1 && echo libglib2.0-0t64 || echo libglib2.0-0) && \
+    apt-get install -y --no-install-recommends \
         git git-lfs wget curl aria2 rsync ffmpeg ca-certificates \
         build-essential cmake ninja-build pkg-config \
-        libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
+        libgl1 "${GLIB_PKG}" libsm6 libxext6 libxrender1 \
         python3 python3-venv python3-dev \
     && git lfs install \
     && rm -rf /var/lib/apt/lists/*
 
-# Install uv for fast, reliable Python package installation
-RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+# Install uv if not already provided by base image
+RUN command -v uv >/dev/null 2>&1 || \
+    curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
 
 # ------------------------------------------------------------
 # 2. Dedicated Python 3.12 venv OUTSIDE /storage (/opt/comfy-venv)
