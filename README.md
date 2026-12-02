@@ -39,14 +39,12 @@ Vào **Vast.ai Console → Templates → Create**:
 
 1. **Image Path:** `ghcr.io/<GITHUB_USERNAME>/comfyui-minimax-h3:latest`
    *(Nếu để Private repo trên GHCR, điền thêm Docker Repository Auth: Server `ghcr.io`, Username & GitHub PAT.)*
-2. **Launch Mode:** Giữ mặc định **Run interactive shell server / Entrypoint** của `vastai/base-image` (để giữ nguyên Instance Portal, Tunnel, Jupyter, SSH).
-3. **Environment Variables:**
+2. **Launch Mode:** Chọn **`Jupyter + SSH`** và **bỏ chọn `Use Jupyter Lab interface`** (để Vast.ai hiện nút **Open / Instance Portal** và dùng trực tiếp `entrypoint.sh` của `vastai/base-image` thay vì bọc lớp `/jupyter`).
+3. **Docker Options:**
    ```text
-   CIVITAI_TOKEN=<token_civitai_của_bạn>
-   AUTO_DOWNLOAD_MODELS=true
-   COMFYUI_ARGS=--disable-cuda-malloc --disable-dynamic-vram --reserve-vram 4.0
+   -p 1111:1111 -p 8080:8080 -p 8188:8188 -e OPEN_BUTTON_PORT="1111" -e OPEN_BUTTON_TOKEN="1" -e JUPYTER_DIR="/" -e DATA_DIRECTORY="/workspace/" -e PORTAL_CONFIG="localhost:1111:11111:/:Instance Portal|localhost:8188:18188:/:ComfyUI|localhost:8080:18080:/:Jupyter|localhost:8080:18080:/terminals/1:Jupyter Terminal" -e CIVITAI_TOKEN="<token_civitai_của_bạn>" -e AUTO_DOWNLOAD_MODELS="true"
    ```
-   *(Tùy chọn thêm `HF_TOKEN=...` nếu tải model gated trên Hugging Face. Muốn tạm bỏ qua tự tải model lúc boot thì đổi `AUTO_DOWNLOAD_MODELS=false`.)*
+   *(Tùy chọn thêm `-e HF_TOKEN="..."` nếu tải model gated trên Hugging Face, hoặc đổi `AUTO_DOWNLOAD_MODELS="false"` nếu muốn bỏ qua tự tải model lúc boot.)*
 4. **Disk Space (ổ tạm của instance):** Đặt **>= 200 GB** (khuyên dùng **220–250 GB** để chứa ~20 GB image + ~75 GB models + video tạm trong `/workspace/tmp`).
 5. **Volume Mount (khi thuê máy):** Gắn **Vast.ai Volume 35 GB** của bạn vào mount path **`/storage`**.
 6. **GPU Filter:** RTX 5090, CUDA >= 12.8 (Driver >= 570).

@@ -69,7 +69,7 @@ elif [ ! -e "$STORAGE_COMFY/models" ]; then
     ln -sfn "$EPHEMERAL_MODELS" "$STORAGE_COMFY/models"
 else
     has_real_models="$(find "$STORAGE_COMFY/models" -type f \
-        ! -name 'put_*_here' ! -name '*.txt' ! -name '.gitkeep' ! -name 'README*' \
+        \( -iname '*.safetensors' -o -iname '*.ckpt' -o -iname '*.pth' -o -iname '*.pt' -o -iname '*.bin' -o -iname '*.gguf' -o -iname '*.onnx' \) \
         2>/dev/null | head -n 1 || true)"
     if [ -z "$has_real_models" ]; then
         echo "[BOOTSTRAP] Linking empty $STORAGE_COMFY/models -> $EPHEMERAL_MODELS"
