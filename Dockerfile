@@ -13,7 +13,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HF_HUB_ENABLE_HF_TRANSFER=1 \
     PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
     COMFYUI_PORT=18188 \
-    COMFYUI_ARGS="--enable-cors-header --disable-cuda-malloc --disable-dynamic-vram --reserve-vram 4.0" \
+    COMFYUI_ARGS="--enable-cors-header --disable-cuda-malloc --disable-dynamic-vram" \
     AUTO_DOWNLOAD_MODELS=true
 
 USER root

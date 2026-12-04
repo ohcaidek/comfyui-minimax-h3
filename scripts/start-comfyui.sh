@@ -10,7 +10,7 @@ mkdir -p "$TMPDIR"
 COMFY_DIR="/storage/ComfyUI"
 VENV_PY="/opt/comfy-venv/bin/python"
 PORT="${COMFYUI_PORT:-18188}"
-ARGS="${COMFYUI_ARGS:---enable-cors-header --disable-cuda-malloc --disable-dynamic-vram --reserve-vram 4.0}"
+ARGS="${COMFYUI_ARGS:---enable-cors-header --disable-cuda-malloc --disable-dynamic-vram}"
 
 # Always ensure --enable-cors-header is present so Vast.ai Caddy proxy & Cloudflare Tunnel don't hit 403
 case " $ARGS " in
