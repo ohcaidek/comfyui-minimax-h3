@@ -43,6 +43,7 @@ https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git
 https://github.com/Tr1dae/ComfyUI-MiniMaxH3_LatentUpscaler.git ComfyUI-MiniMaxH3_LatentUpscaler_Tr1dae
 https://github.com/Speach1sdef178/ComfyUI-VDN-H3-24GB.git
 https://github.com/TripleHeadedMonkey/ComfyUI-MiniMaxH3_LatentUpscaler.git ComfyUI-MiniMaxH3_LatentUpscaler_TripleHeadedMonkey
+https://github.com/Luisacaotica/ComfyUI-MiniMaxH3Mod.git
 
 # MiniMax-H3 Nodes from #MiniMax-H3
 https://github.com/xmarre/ComfyUI-Spectrum-MiniMax-H3.git

@@ -54,7 +54,7 @@ dl_gdrive() {
     local dir="$1"
     local file_id="$2"
     echo "[GDOWN] Google Drive ID=$file_id -> $dir"
-    (cd "$dir" && "$GDOWN" --fuzzy --continue "https://drive.google.com/uc?id=${file_id}") || \
+    (cd "$dir" && "$GDOWN" --continue "$file_id") || \
         echo "[WARN] gdown failed for ID=$file_id (may be rate-limited by Google Drive)"
 }
 
@@ -129,8 +129,8 @@ dl_aria2 "$MODELS/diffusion_models" \
 
 # Text encoder
 dl_aria2 "$MODELS/text_encoders" \
-    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors" \
-    "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+    "qwen3vl_32b_minimax_h3_learned_compact_w4w6int8.safetensors" \
+    "https://huggingface.co/LokkenJP/TenEros_Max_optimized_learned/resolve/main/text_encoder/Latest_learned/qwen3vl_32b_minimax_h3_learned_compact_w4w6int8.safetensors"
 
 # VAEs
 dl_aria2 "$MODELS/vae" \

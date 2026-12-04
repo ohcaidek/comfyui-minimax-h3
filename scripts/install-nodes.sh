@@ -12,6 +12,7 @@ mkdir -p "$CUSTOM_NODES_DIR"
 cd "$CUSTOM_NODES_DIR"
 
 echo "=== [1/2] Cloning custom nodes ==="
+failed_clones=0
 while IFS= read -r line || [ -n "$line" ]; do
     line="$(echo "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
     [[ -z "$line" || "$line" == \#* ]] && continue
@@ -28,10 +29,12 @@ while IFS= read -r line || [ -n "$line" ]; do
     fi
 
     echo "[CLONE] $url -> $target"
-    git clone --depth 1 "$url" "$CUSTOM_NODES_DIR/$target" || {
+    if ! git clone --depth 1 "$url" "$CUSTOM_NODES_DIR/$target"; then
         echo "[WARN] Failed to clone $url (continuing)"
-    }
+        failed_clones=$((failed_clones + 1))
+    fi
 done < "$NODES_FILE"
+echo "Failed clones: ${failed_clones}"
 
 echo "=== [2/2] Installing custom node requirements (with PyTorch constraints) ==="
 for req in "$CUSTOM_NODES_DIR"/*/requirements.txt; do
