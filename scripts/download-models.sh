@@ -61,6 +61,7 @@ dl_gdrive() {
 dl_civitai() {
     local dir="$1"
     local model_version_id="$2"
+    local file_id="${3:-}"
     local marker="$dir/.civitai_${model_version_id}.done"
 
     if [ -f "$marker" ]; then
@@ -73,13 +74,23 @@ dl_civitai() {
         return 0
     fi
 
+    local url="https://civitai.red/api/download/models/${model_version_id}"
+    if [ -n "$file_id" ]; then
+        url="${url}?fileId=${file_id}&token=${CIVITAI_TOKEN}"
+    else
+        url="${url}?token=${CIVITAI_TOKEN}"
+    fi
+
     echo "[CIVITAI] Downloading model version $model_version_id -> $dir"
-    if (cd "$dir" && wget --content-disposition --trust-server-names -c -nv \
-        "https://civitai.red/api/download/models/${model_version_id}?token=${CIVITAI_TOKEN}"); then
+    # Use curl -fSL -J -O (single GET request) to avoid R2/S3 HEAD 403 errors from wget --content-disposition
+    if (cd "$dir" && curl -fSL --retry 3 --retry-delay 5 -J -O "$url" 2>/tmp/civitai_err.txt); then
         touch "$marker"
     else
-        echo "[WARN] Failed to download Civitai model $model_version_id"
+        local err_msg
+        err_msg="$(tr '\n' ' ' < /tmp/civitai_err.txt 2>/dev/null | sed -E 's/token=[A-Za-z0-9_-]+/token=REDACTED/g')"
+        echo "[WARN] Failed to download Civitai model $model_version_id ($err_msg)"
     fi
+    rm -f /tmp/civitai_err.txt
 }
 
 echo "============================================================"
@@ -145,6 +156,10 @@ dl_aria2 "$MODELS/vae" \
     "MiniMax-H3-X2-Detail-v1_int8_convrot.safetensors" \
     "https://huggingface.co/speach1sdef178/MiniMax-H3-X2-Detail-VAE/resolve/main/MiniMax-H3-X2-Detail-v1_int8_convrot.safetensors"
 
+dl_aria2 "$MODELS/vae" \
+    "minimax_h3_video_vae_int8_convrot.safetensors" \
+    "https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/main/minimax_h3_video_vae_int8_convrot.safetensors"
+
 # Latent upscalers & TAEH3
 dl_aria2 "$MODELS/latent_upscale_models" \
     "minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors" \
@@ -171,9 +186,19 @@ dl_aria2 "$MODELS/loras" \
     "minimax_h3_turbo_v4_step600.safetensors" \
     "https://huggingface.co/larryvrh/MiniMax-H3-Turbo-Lora/resolve/main/minimax_h3_turbo_v4_step600.safetensors"
 
-# LoRAs (Civitai - uses CIVITAI_TOKEN env var)
+dl_aria2 "$MODELS/loras" \
+    "minimax_h3_fl2v_turbo_silver_dareties_comfy_full_v3.safetensors" \
+    "https://huggingface.co/silveroxides/MiniMax-H3_tests/resolve/main/silver_official_releases/minimax_h3_fl2v_turbo_silver_dareties_comfy_full_v3.safetensors?download=true"
+
+# LoRAs (Civitai - uses CIVITAI_TOKEN env var via curl -J -O)
 dl_civitai "$MODELS/loras" "3463587"
 dl_civitai "$MODELS/loras" "3463588"
+dl_civitai "$MODELS/loras" "3500497" "3412826"
+dl_civitai "$MODELS/loras" "3256084" "3139271"
+dl_civitai "$MODELS/loras" "3278719" "3162803"
+dl_civitai "$MODELS/loras" "3339123" "3225755"
+dl_civitai "$MODELS/loras" "3432497" "3328726"
+dl_civitai "$MODELS/loras" "3325658" "3211433"
 
 echo "============================================================"
 echo "[download-models] All downloads finished! Press 'R' in ComfyUI to refresh models."

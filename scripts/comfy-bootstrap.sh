@@ -91,7 +91,7 @@ else
     fi
 fi
 
-# Ensure ComfyUI-Manager security_level = weak
+# Ensure ComfyUI-Manager security_level = weak & allow_flagged_nodepack_install = true
 mkdir -p "$STORAGE_COMFY/user/__manager"
 for cfg in \
     "$STORAGE_COMFY/user/__manager/config.ini" \
@@ -102,10 +102,15 @@ for cfg in \
         else
             echo "security_level = weak" >> "$cfg"
         fi
+        if grep -q '^allow_flagged_nodepack_install' "$cfg"; then
+            sed -i 's/^allow_flagged_nodepack_install[[:space:]]*=.*/allow_flagged_nodepack_install = true/' "$cfg"
+        else
+            echo "allow_flagged_nodepack_install = true" >> "$cfg"
+        fi
     fi
 done
 if [ ! -f "$STORAGE_COMFY/user/__manager/config.ini" ]; then
-    printf "[default]\nsecurity_level = weak\n" > "$STORAGE_COMFY/user/__manager/config.ini"
+    printf "[default]\nsecurity_level = weak\nallow_flagged_nodepack_install = true\n" > "$STORAGE_COMFY/user/__manager/config.ini"
 fi
 
 echo "=== [comfy-bootstrap] Done! ==="

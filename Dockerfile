@@ -13,7 +13,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HF_HUB_ENABLE_HF_TRANSFER=1 \
     PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
     COMFYUI_PORT=18188 \
-    COMFYUI_ARGS="--enable-cors-header --disable-cuda-malloc --disable-dynamic-vram" \
+    COMFYUI_ARGS="" \
     AUTO_DOWNLOAD_MODELS=true
 
 USER root
@@ -76,9 +76,9 @@ RUN sed -i 's/\r$//' /opt/nodes.txt /opt/install-nodes.sh && \
     chmod +x /opt/install-nodes.sh && \
     /opt/install-nodes.sh
 
-# Pre-configure ComfyUI-Manager security_level = weak
+# Pre-configure ComfyUI-Manager security_level = weak & allow flagged CNR packs on private Vast.ai pods
 RUN mkdir -p /opt/ComfyUI-seed/user/__manager && \
-    printf "[default]\nsecurity_level = weak\n" > /opt/ComfyUI-seed/user/__manager/config.ini
+    printf "[default]\nsecurity_level = weak\nallow_flagged_nodepack_install = true\n" > /opt/ComfyUI-seed/user/__manager/config.ini
 
 # ------------------------------------------------------------
 # 5. Bundled workflows, boot hooks, Supervisor & auto-downloader (fast-rebuild layer)

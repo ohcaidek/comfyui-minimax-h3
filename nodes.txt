@@ -74,3 +74,11 @@ https://github.com/roycho87/geiru_context_suite.git
 https://github.com/revolverocelot1/ComfyUI-Open-H3-Regenerate-2K.git
 https://github.com/Speach1sdef178/MiniMax-H3-Semantic-Bridge.git
 https://github.com/filliptm/ComfyUI_Fill-Nodes.git
+
+# Additional verified nodes for H3 Seed Hunter v3.5 workflow
+https://github.com/pixaroma/ComfyUI-Pixaroma.git
+https://github.com/Adudeguyman/ComfyUI-Fantastic-MiniMaxH3-PromptBuilder.git
+https://github.com/igorls/comfyui-h3-editor.git
+https://github.com/matlowai/ComfyUI-MAINodes.git
+https://github.com/tazmannner/ComfyUI-H3-AnimeCadence.git
+https://github.com/GACLove/ComfyUI-VFI.git
