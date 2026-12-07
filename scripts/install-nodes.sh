@@ -43,10 +43,11 @@ for req in "$CUSTOM_NODES_DIR"/*/requirements.txt; do
     echo "[PIP] Installing requirements for $node_name ..."
 
     # Strip comments/blank lines, inline comments, and Windows-only / conflicting packages
+    # Also strip 'accelerate' so old pins (e.g. ComfyUI-BrushNet accelerate<0.32) never downgrade it
     sed 's/[[:space:]]*#.*$//' "$req" \
         | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' \
         | grep -Ev '^$' \
-        | grep -Ev '^(torch|torchvision|torchaudio|xformers|triton|onnxruntime|tensorrt|pythonnet)([[:space:]=<>!~;\[]|$)' \
+        | grep -Ev '^(torch|torchvision|torchaudio|xformers|triton|onnxruntime|tensorrt|pythonnet|accelerate)([[:space:]=<>!~;\[]|$)' \
         > /tmp/filtered_req.txt || true
 
     if [ ! -s /tmp/filtered_req.txt ]; then
@@ -65,6 +66,40 @@ for req in "$CUSTOM_NODES_DIR"/*/requirements.txt; do
 done
 rm -f /tmp/filtered_req.txt
 
-echo "=== Verifying PyTorch & comfy-kitchen were NOT downgraded ==="
-"$VENV_PY" -c "import torch; print('torch:', torch.__version__, 'cuda:', torch.version.cuda)"
-uv pip list --python "$VENV_PY" | grep -iE '^(torch|comfy-kitchen|triton|av|gdown)\b' || true
+echo "=== Ensuring accelerate>=1.1.0 (compatible with transformers & diffusers) ==="
+uv pip install "${UV_COMMON_ARGS[@]}" --upgrade "accelerate>=1.1.0"
+
+echo "=== Patching ComfyUI-QwenVL auto attention_mode (avoid SageAttention SM89 FP8 NaN) ==="
+QWENVL_PY="$CUSTOM_NODES_DIR/ComfyUI-QwenVL/py/AILab_QwenVL.py"
+if [ -f "$QWENVL_PY" ]; then
+    "$VENV_PY" - "$QWENVL_PY" <<'PY'
+import re, sys
+p = sys.argv[1]
+txt = open(p, encoding="utf-8").read()
+pat = re.compile(
+    r'([ \t]*# Auto mode:[^\r\n]*\r?\n)([ \t]*)if sage_attn_available\(\):(\r?\n[ \t]*print\("\[QwenVL\] Auto mode: Using SageAttention"\)\r?\n[ \t]*return "sage")'
+)
+new_txt, n = pat.subn(
+    r'\1\2if False and sage_attn_available():  # Patched: avoid SM89 FP8 NaN in auto mode; explicit "sage" still works\3',
+    txt,
+    count=1,
+)
+if n:
+    open(p, "w", encoding="utf-8").write(new_txt)
+    print(f"[PATCH] Patched {p} (auto -> flash/sdpa)")
+else:
+    print(f"[PATCH] {p} already patched or pattern unchanged")
+PY
+    "$VENV_PY" -m py_compile "$QWENVL_PY"
+fi
+
+echo "=== Verifying PyTorch, comfy-kitchen & accelerate were NOT downgraded ==="
+"$VENV_PY" -c "
+import torch, transformers, accelerate
+from transformers.utils import is_accelerate_available
+from accelerate.utils.memory import clear_device_cache
+print('torch:', torch.__version__, 'cuda:', torch.version.cuda)
+print('transformers:', transformers.__version__, 'accelerate:', accelerate.__version__, 'is_accelerate_available:', is_accelerate_available())
+assert is_accelerate_available(), f'accelerate {accelerate.__version__} incompatible with transformers {transformers.__version__}'
+"
+uv pip list --python "$VENV_PY" | grep -iE '^(torch|comfy-kitchen|triton|accelerate|transformers|av|gdown)\b' || true
