@@ -201,6 +201,27 @@ dl_civitai "$MODELS/loras/MiniMaxH3" "3432497" "3328726"
 dl_civitai "$MODELS/loras/MiniMaxH3" "3325658" "3211433"
 
 echo "============================================================"
+echo "[VL] Downloading Qwen3.5-9B-Uncensored-HauhauCS-Aggressive (VRAM-aware GGUF)"
+echo "============================================================"
+QWEN35_GGUF_DIR="$MODELS/LLM/GGUF/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive"
+GPU_VRAM_MIB="$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | sort -nr | head -n 1 | tr -dc '0-9' || true)"
+GPU_VRAM_MIB="${GPU_VRAM_MIB:-0}"
+if [ "$GPU_VRAM_MIB" -ge 20000 ]; then
+    QWEN35_GGUF_FILE="Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q8_0.gguf"
+elif [ "$GPU_VRAM_MIB" -ge 14000 ]; then
+    QWEN35_GGUF_FILE="Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q6_K.gguf"
+else
+    QWEN35_GGUF_FILE="Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf"
+fi
+echo "[VL] Detected GPU VRAM: ${GPU_VRAM_MIB} MiB -> selected ${QWEN35_GGUF_FILE}"
+dl_aria2 "$QWEN35_GGUF_DIR" \
+    "mmproj-Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-BF16.gguf" \
+    "https://huggingface.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive/resolve/main/mmproj-Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-BF16.gguf"
+dl_aria2 "$QWEN35_GGUF_DIR" \
+    "$QWEN35_GGUF_FILE" \
+    "https://huggingface.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive/resolve/main/${QWEN35_GGUF_FILE}"
+
+echo "============================================================"
 echo "[download-models] All downloads finished! Press 'R' in ComfyUI to refresh models."
 echo "============================================================"
 df -h /workspace /storage
