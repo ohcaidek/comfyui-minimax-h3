@@ -21,7 +21,8 @@ mkdir -p \
     "$MODELS/vae/MiniMaxH3" \
     "$MODELS/vae_approx" \
     "$MODELS/latent_upscale_models/MiniMaxH3" \
-    "$MODELS/loras/MiniMaxH3"
+    "$MODELS/loras/MiniMaxH3" \
+    "$MODELS/LLM/GGUF"
 
 dl_aria2() {
     local dir="$1"
@@ -201,25 +202,41 @@ dl_civitai "$MODELS/loras/MiniMaxH3" "3432497" "3328726"
 dl_civitai "$MODELS/loras/MiniMaxH3" "3325658" "3211433"
 
 echo "============================================================"
-echo "[VL] Downloading Qwen3.5-9B-Uncensored-HauhauCS-Aggressive (VRAM-aware GGUF)"
+echo "[VL] Downloading Vision/Caption GGUFs (VRAM-aware: Qwen3.5-9B + JoyCaption Beta One)"
 echo "============================================================"
 QWEN35_GGUF_DIR="$MODELS/LLM/GGUF/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive"
+JOYCAP_QWENVL_DIR="$MODELS/LLM/GGUF/mradermacher/llama-joycaption-beta-one-hf-llava-GGUF"
 GPU_VRAM_MIB="$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | sort -nr | head -n 1 | tr -dc '0-9' || true)"
 GPU_VRAM_MIB="${GPU_VRAM_MIB:-0}"
 if [ "$GPU_VRAM_MIB" -ge 20000 ]; then
     QWEN35_GGUF_FILE="Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q8_0.gguf"
+    JOYCAP_GGUF_FILE="llama-joycaption-beta-one-hf-llava.Q8_0.gguf"
 elif [ "$GPU_VRAM_MIB" -ge 14000 ]; then
     QWEN35_GGUF_FILE="Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q6_K.gguf"
+    JOYCAP_GGUF_FILE="llama-joycaption-beta-one-hf-llava.Q6_K.gguf"
 else
     QWEN35_GGUF_FILE="Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf"
+    JOYCAP_GGUF_FILE="llama-joycaption-beta-one-hf-llava.Q4_K_M.gguf"
 fi
-echo "[VL] Detected GPU VRAM: ${GPU_VRAM_MIB} MiB -> selected ${QWEN35_GGUF_FILE}"
+echo "[VL] Detected GPU VRAM: ${GPU_VRAM_MIB} MiB -> selected ${QWEN35_GGUF_FILE} + ${JOYCAP_GGUF_FILE}"
 dl_aria2 "$QWEN35_GGUF_DIR" \
     "mmproj-Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-BF16.gguf" \
     "https://huggingface.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive/resolve/main/mmproj-Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-BF16.gguf"
 dl_aria2 "$QWEN35_GGUF_DIR" \
     "$QWEN35_GGUF_FILE" \
     "https://huggingface.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive/resolve/main/${QWEN35_GGUF_FILE}"
+
+# JoyCaption Beta One GGUF (shared between ComfyUI-JoyCaption & patched ComfyUI-QwenVL via 0-byte symlinks)
+JOYCAP_MMPROJ="llama-joycaption-beta-one-llava-mmproj-model-f16.gguf"
+dl_aria2 "$MODELS/LLM/GGUF" \
+    "$JOYCAP_MMPROJ" \
+    "https://huggingface.co/concedo/llama-joycaption-beta-one-hf-llava-mmproj-gguf/resolve/main/${JOYCAP_MMPROJ}"
+dl_aria2 "$MODELS/LLM/GGUF" \
+    "$JOYCAP_GGUF_FILE" \
+    "https://huggingface.co/mradermacher/llama-joycaption-beta-one-hf-llava-GGUF/resolve/main/${JOYCAP_GGUF_FILE}"
+mkdir -p "$JOYCAP_QWENVL_DIR"
+[ -s "$MODELS/LLM/GGUF/${JOYCAP_GGUF_FILE}" ] && ln -sfn "$MODELS/LLM/GGUF/${JOYCAP_GGUF_FILE}" "$JOYCAP_QWENVL_DIR/${JOYCAP_GGUF_FILE}"
+[ -s "$MODELS/LLM/GGUF/${JOYCAP_MMPROJ}" ] && ln -sfn "$MODELS/LLM/GGUF/${JOYCAP_MMPROJ}" "$JOYCAP_QWENVL_DIR/${JOYCAP_MMPROJ}"
 
 echo "============================================================"
 echo "[download-models] All downloads finished! Press 'R' in ComfyUI to refresh models."
